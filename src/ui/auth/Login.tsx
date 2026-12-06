@@ -81,8 +81,9 @@ function Login({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
         </div>
         <label>
           Operator ID
-          <input name="operatorId" autoComplete="username" value={operatorId} onChange={(e) => setOperatorId(e.target.value)} required list="known-ops" spellCheck={false} />
+          <input name="operatorId" autoComplete="username" value={operatorId} onChange={(e) => setOperatorId(e.target.value)} required list="known-ops" spellCheck={false} placeholder="CUMULUS://OPID" />
           <datalist id="known-ops">{known.map((k) => <option key={k} value={k} />)}</datalist>
+          <span className="small-print"><b>CUMULUS://OPID<sup className="tm">™</sup></b> — Infinitum operator identity for military products. Exercise use only.</span>
         </label>
         {mode === "enroll" && (
           <>
