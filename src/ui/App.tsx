@@ -131,6 +131,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
       <header className="topbar">
         <div className="brand">
           ODIN<span className="deg">°</span>
+          <sup className="tm">™</sup>
           <small>Command Core · Phase 8 · scenario {view.scenario}</small>
         </div>
         <div className="ooda" aria-label="Decision cycle">
@@ -225,7 +226,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
       <main className="grid">
         <section className="panel map-panel">
           <h2>
-            <span className="layer">METATRON¹⁰⁰</span> Common operating picture
+            <span className="layer">METATRON¹⁰⁰™</span> Common operating picture
             <span className="legend">
               <i className="lg aff-unknown" /> unknown <i className="lg aff-neutral" /> neutral <i className="lg aff-friendly" /> friendly <i className="lg own" /> own asset
             </span>
@@ -234,7 +235,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
         </section>
 
         <section className="panel decide-panel">
-          <h2><span className="layer">03 / DECIDE</span> SCALVS.ai · {open.length} awaiting command {!view.llm && <span className="dim">· LLM drafting off</span>}</h2>
+          <h2><span className="layer">03 / DECIDE</span> SCALVS.ai™ · {open.length} awaiting command {!view.llm && <span className="dim">· LLM drafting off</span>}</h2>
           {open.length > 1 && (
             <div className="dp-tabs">
               {open.map((d) => (
@@ -318,7 +319,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
         </section>
 
         <section className="panel">
-          <h2><span className="layer">04 / ACT</span> /CNDCTR/ tasks & assets</h2>
+          <h2><span className="layer">04 / ACT</span> /CNDCTR/™ tasks &amp; assets</h2>
           <table className="tbl">
             <thead><tr><th>Asset</th><th>Status</th><th>Battery</th><th>Task</th></tr></thead>
             <tbody>
