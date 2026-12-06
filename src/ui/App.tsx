@@ -127,35 +127,16 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
 
   return (
     <div className="shell">
-      <div className="classification">UNCLASSIFIED // EXERCISE // SIMULATED DATA ONLY</div>
-      <header className="topbar">
+      <aside className="rail">
         <div className="brand">
           ODIN<span className="deg">°</span>
           <sup className="tm">™</sup>
           <small>Command Core · Phase 8 · scenario {view.scenario}</small>
         </div>
-        <div className="ooda" aria-label="Decision cycle">
+        <nav className="ooda" aria-label="Decision cycle">
           <span>Observe</span><span>Orient</span><span>Decide</span><span>Act</span>
-        </div>
-        <div className="controls">
-          <span className={`dot ${odin.link.kind === "live" ? "ok" : "bad"}`} title={odin.link.kind === "lost" ? odin.link.reason : "Live from the ODIN° server"} />
-          <span className="clock">{fmtTime(state.t)}</span>
-          <button disabled={!isCommander} title="Exercise clock (commander, signed; applies to every console)" onClick={() => setClock(!state.clock.running, state.clock.speed)}>
-            {state.clock.running ? "Pause" : "Run"}
-          </button>
-          <div className="seg" role="group" aria-label="Simulation speed">
-            {CLOCK_SPEEDS.map((v) => (
-              <button key={v} disabled={!isCommander} className={v === state.clock.speed ? "on" : ""} onClick={() => setClock(state.clock.running, v)}>{v}×</button>
-            ))}
-          </div>
-          <span className="operator" title={`Signing key ${me.keyId} (${me.keyKind === "webauthn" ? "FIDO2 security key" : "browser key"})`}>
-            <b>{me.id}</b> {me.name !== me.id && <span className="dim">{me.name}</span>} <span className={`tag role-${me.role}`}>{me.role}</span>{" "}
-            <span className={`tag key-${me.keyKind}`}>{me.keyKind === "webauthn" ? "🔑 security key" : "browser key"}</span>
-          </span>
-          <button onClick={onSignOut}>Sign out</button>
-          <label className="toggle" title="Built-in simulated sensors. Live feeds keep flowing when this is off. Commander only, signed.">
-            <input type="checkbox" checked={state.simulate} disabled={!isCommander} onChange={(e) => { const enabled = e.target.checked; void signed("simulation.toggled", { enabled }, (auth) => ({ type: "set-simulation", enabled, auth })); }} /> Simulator
-          </label>
+        </nav>
+        <div className="rail-status" aria-label="Verification status">
           <span className={`pill ${ledgerCheck.ok ? "ok" : "bad"}`} title="Hash chain verified in this browser">
             {ledgerCheck.ok ? `Ledger verified · ${ledgerCheck.length}` : `Ledger BROKEN at #${ledgerCheck.brokenAt}`}
           </span>
@@ -190,7 +171,31 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
             {!audit ? "Signatures: checking…" : audit.problems.length ? `Signature audit FAILED · #${audit.problems[0].seq} ${audit.problems[0].reason}` : `Signatures valid · ${audit.signed}${audit.hardware ? ` (${audit.hardware} hardware)` : ""}`}
           </span>
         </div>
-      </header>
+        <div className="rail-foot">
+          <span className="operator" title={`Signing key ${me.keyId} (${me.keyKind === "webauthn" ? "FIDO2 security key" : "browser key"})`}>
+            <b>{me.id}</b> {me.name !== me.id && <span className="dim">{me.name}</span>} <span className={`tag role-${me.role}`}>{me.role}</span>{" "}
+            <span className={`tag key-${me.keyKind}`}>{me.keyKind === "webauthn" ? "🔑 security key" : "browser key"}</span>
+          </span>
+          <button onClick={onSignOut}>Sign out</button>
+        </div>
+      </aside>
+      <div className="deck">
+        <div className="classification">UNCLASSIFIED // EXERCISE // SIMULATED DATA ONLY</div>
+        <div className="commandbar">
+          <span className={`dot ${odin.link.kind === "live" ? "ok" : "bad"}`} title={odin.link.kind === "lost" ? odin.link.reason : "Live from the ODIN° server"} />
+          <span className="clock">{fmtTime(state.t)}</span>
+          <button disabled={!isCommander} title="Exercise clock (commander, signed; applies to every console)" onClick={() => setClock(!state.clock.running, state.clock.speed)}>
+            {state.clock.running ? "Pause" : "Run"}
+          </button>
+          <div className="seg" role="group" aria-label="Simulation speed">
+            {CLOCK_SPEEDS.map((v) => (
+              <button key={v} disabled={!isCommander} className={v === state.clock.speed ? "on" : ""} onClick={() => setClock(state.clock.running, v)}>{v}×</button>
+            ))}
+          </div>
+          <label className="toggle" title="Built-in simulated sensors. Live feeds keep flowing when this is off. Commander only, signed.">
+            <input type="checkbox" checked={state.simulate} disabled={!isCommander} onChange={(e) => { const enabled = e.target.checked; void signed("simulation.toggled", { enabled }, (auth) => ({ type: "set-simulation", enabled, auth })); }} /> Simulator
+          </label>
+        </div>
 
       {repl?.alarms[0] && (
         <div className="notice error" role="alert">
@@ -370,6 +375,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
           </ol>
         </section>
       </main>
+      </div>
     </div>
   );
 }

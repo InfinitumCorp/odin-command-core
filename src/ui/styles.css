@@ -88,9 +88,9 @@ button.reject:hover:not(:disabled) { border-color: var(--bad); }
 
 button.small { height: 26px; padding: 0 10px; font-size: 12px; margin-left: 6px; border-radius: 7px; }
 
-/* ── Shell ───────────────────────────────────────────────────────────── */
+/* ── Shell: command rail + main deck ─────────────────────────────────── */
 
-.shell { display: flex; flex-direction: column; min-height: 100vh; background: var(--paper); }
+.shell { display: flex; min-height: 100vh; background: var(--paper); }
 
 .classification {
   background: var(--ink);
@@ -102,23 +102,29 @@ button.small { height: 26px; padding: 0 10px; font-size: 12px; margin-left: 6px;
   padding: 6px 12px;
 }
 
-.topbar {
+/* Left command rail — identity and verification status */
+.rail {
+  width: 264px;
+  flex: 0 0 264px;
   display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 20px;
+  border-right: 1px solid var(--line);
+  background: #fbfcfd;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 /* Wordmark: product name set in the brand font, weight 500, symbols included. */
 .brand {
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 500;
   letter-spacing: normal;
   color: var(--ink);
   line-height: 1.1;
-  white-space: nowrap;
 }
 .brand .deg { font-weight: 500; }
 .brand sup.tm { font-size: 0.42em; vertical-align: super; line-height: 0; margin-left: 0.1em; font-weight: 400; }
@@ -128,29 +134,44 @@ button.small { height: 26px; padding: 0 10px; font-size: 12px; margin-left: 6px;
   font-weight: 400;
   color: var(--muted);
   letter-spacing: 0;
-  margin-top: 3px;
+  margin-top: 6px;
+  white-space: normal;
 }
 
-/* Decision-cycle label strip */
-.ooda {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  overflow: hidden;
-}
+/* Decision-cycle strip, stacked in the rail */
+.ooda { display: inline-flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
 .ooda span {
-  padding: 5px 14px;
+  padding: 7px 14px;
   font-size: 10.5px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.ooda span + span { border-left: 1px solid var(--hairline); }
+.ooda span + span { border-top: 1px solid var(--hairline); }
+.ooda span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--line); margin-right: 8px; vertical-align: 1px; }
+.ooda span:first-child::before { background: var(--accent); }
 
-.controls { display: flex; gap: 10px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+.rail-status { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rail-status .pill { max-width: 100%; white-space: normal; text-align: left; line-height: 1.45; padding: 6px 12px; }
+
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--hairline); padding-top: 16px; }
+.operator { flex-wrap: wrap; row-gap: 4px; font-size: 13px; }
+
+/* Main deck — classification bar + slim command bar + panel grid */
+.deck { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.commandbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  flex-wrap: wrap;
+}
 
 .clock {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--ink);
   min-width: 66px;
@@ -210,12 +231,15 @@ button.small { height: 26px; padding: 0 10px; font-size: 12px; margin-left: 6px;
   padding: 16px 24px 24px;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(420px, 56vh) minmax(260px, 1fr);
-  grid-template-areas: "map map decide" "obs orient act";
+  grid-template-areas:
+    "map map decide"
+    "obs orient act"
+    "ledger ledger ledger";
 }
 .grid > .panel:nth-child(3) { grid-area: obs; }
 .grid > .panel:nth-child(4) { grid-area: orient; }
 .grid > .panel:nth-child(5) { grid-area: act; }
-.ledger-panel { grid-column: 1 / -1; max-height: 280px; }
+.ledger-panel { grid-area: ledger; max-height: 300px; }
 .map-panel { grid-area: map; }
 .decide-panel { grid-area: decide; }
 
@@ -495,10 +519,12 @@ meter { width: 56px; height: 8px; vertical-align: middle; accent-color: var(--ac
 /* ── Small screens ───────────────────────────────────────────────────── */
 
 @media (max-width: 1100px) {
+  .shell { flex-direction: column; }
+  .rail { width: 100%; flex: none; position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
   .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: none; padding: 12px; gap: 12px; }
   .grid > .panel { grid-area: auto !important; grid-column: auto; }
   .map-panel { height: 70vh; }
-  .topbar { padding: 12px 16px; }
+  .commandbar { padding: 12px 16px; }
   .notice { margin: 10px 16px 0; }
 }
 
