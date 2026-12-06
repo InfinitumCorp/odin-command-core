@@ -8,6 +8,17 @@ The console wears the Infinitum Corporation® brand system (BUILD_RULES.md): whi
 ink `#111820` lettering, one accent `#2454dd`, the Helvetica Neue stack, rounded panels,
 restrained motion.
 
+## Master sign-on
+
+`william@cululuscloud.app` is the master sign-on for every Infinitum product — permanently.
+On ODIN°™ Command Core it binds as a commander-level operator id (the store accepts the
+email form directly; ids are uppercased by the console). Re-enrollment follows the same
+one-time-code path as any operator:
+
+```
+node scripts/operator.ts reset WILLIAM@CULULUSCLOUD.APP
+```
+
 ![ODIN° Command Core console on the Infinitum white brand](docs/console-infinitum.png)
 
 ```

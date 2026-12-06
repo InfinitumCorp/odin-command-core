@@ -63,8 +63,12 @@ export const ENROLLMENT_TTL_HOURS = 24;
 export const MAX_FAILURES = 5;
 export const LOCKOUT_MINUTES = 15;
 
-/** Operator ids are plain exercise ids or Cumulus://ID™-style references: CUMULUS://OPID. */
-const ID_RE = /^(?:CUMULUS:\/\/)?[A-Z][A-Z0-9-]{1,31}$/;
+/**
+ * Operator ids are plain exercise ids, CUMULUS://ID™-style references
+ * (CUMULUS://OPID), or the master sign-on email form (e.g. WILLIAM@CULULUSCLOUD.APP).
+ * The console uppercases ids before they reach this store.
+ */
+const ID_RE = /^(?:CUMULUS:\/\/)?[A-Z][A-Z0-9-]{1,31}$|^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/;
 // Crockford base32: no I, L, O, U, so codes survive being read aloud or retyped.
 const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -173,7 +177,7 @@ export class OperatorStore {
 
   /** Create an operator and return their one-time enrollment code. */
   add(id: string, role: Role, name = id): string {
-    if (!ID_RE.test(id)) throw new StoreError("operator id: 2-32 chars, A-Z, 0-9 and '-', optionally prefixed with CUMULUS://");
+    if (!ID_RE.test(id)) throw new StoreError("operator id: A-Z, 0-9 and '-' (optionally CUMULUS://-prefixed), or a master sign-on email address");
     if (!ROLES.includes(role)) throw new StoreError(`role must be one of ${ROLES.join(", ")}`);
     const f = this.load();
     if (f.operators.some((o) => o.id === id)) throw new StoreError(`operator ${id} already exists`);
