@@ -230,8 +230,11 @@ Limits of this phase:
 - **One writer.** The single-writer lock is deliberate; Phase 6 adds read-only replicas, not
   a second writer. Back up `.odin/` (it holds the registry and the state) by copying it while
   the server is stopped.
-- **Files are not encrypted at rest.** Use an encrypted volume. On Windows, the 0600 file mode
-  is not enforced, so restrict the folder's ACL.
+- **Encryption at rest (inf512-v1):** with `INF512_MASTER_KEY` (or `INF512_MASTER_KEY_FILE`)
+  set to a 64-byte key, the journal, snapshots, operator registry and node key are stored as
+  inf512-v1 envelopes (AES-256-GCM / XTS+HMAC); without it behaviour is unchanged plaintext.
+  See `SECURITY-ENCRYPTION.md`. Still restrict the folder's ACL on Windows — the 0600 file mode
+  is not enforced there, and an encrypted-volume layer remains good practice.
 - **SIGTERM on Windows** kills Node without running shutdown, so the final snapshot is skipped.
   The journal covers this: a restart replays it, as the crash test does.
 
