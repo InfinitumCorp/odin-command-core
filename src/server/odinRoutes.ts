@@ -9,10 +9,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { contextOf, cookieToken, type AuthService } from "./auth";
 import { SubmitError, type CommandServer } from "./commandServer";
 import { readJson, send } from "./http";
+import type { LlmStore } from "./llmConfig";
 
 const MAX_STREAMS = 200;
 
-export function odinRoutes(odin: CommandServer, auth: AuthService) {
+export function odinRoutes(odin: CommandServer, auth: AuthService, llm?: LlmStore) {
   let streams = 0;
   return async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://x");
@@ -24,6 +25,27 @@ export function odinRoutes(odin: CommandServer, auth: AuthService) {
       if (req.method === "GET" && url.pathname === "/ledger") {
         const from = Math.max(0, Number(url.searchParams.get("from")) || 0);
         return send(res, 200, odin.ledger(from));
+      }
+      if (llm && req.method === "GET" && url.pathname === "/llm") return send(res, 200, llm.status());
+      if (llm && url.pathname === "/llm" && (req.method === "PUT" || req.method === "DELETE")) {
+        // Inserting or removing a model is a commander decision.
+        if (me.role !== "commander") return send(res, 403, { error: "only the commander changes the inserted LLM" });
+        if (req.method === "DELETE") {
+          llm.clear();
+          return send(res, 200, llm.status());
+        }
+        if (!(req.headers["content-type"] ?? "").startsWith("application/json")) return send(res, 415, { error: "application/json required" });
+        let body: unknown;
+        try {
+          body = await readJson(req, 8 * 1024);
+        } catch {
+          return send(res, 400, { error: "invalid request body" });
+        }
+        try {
+          return send(res, 200, await llm.set(body, me.id));
+        } catch (e) {
+          return send(res, 400, { error: e instanceof Error ? e.message : "invalid LLM configuration" });
+        }
       }
       if (req.method === "GET" && url.pathname === "/stream") {
         if (streams >= MAX_STREAMS) return send(res, 503, { error: "too many consoles connected" });
