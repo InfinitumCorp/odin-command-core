@@ -1,8 +1,14 @@
-# ODIN° Command Core
+# ODIN°™ Command Core
 
-The ODIN° command loop, **Observe → Orient → Decide → Act**, running on simulated feeds.
+The ODIN°™ command loop, **Observe → Orient → Decide → Act**, running on simulated feeds.
 It is human-commanded: nothing moves without a commander's approval. Every decision and order
 goes onto a hash-chained ledger that shows if anyone edits it.
+
+The console wears the Infinitum Corporation® brand system (BUILD_RULES.md): white paper,
+ink `#111820` lettering, one accent `#2454dd`, the Helvetica Neue stack, rounded panels,
+restrained motion.
+
+![ODIN° Command Core console on the Infinitum white brand](docs/console-infinitum.png)
 
 ```
 npm install
