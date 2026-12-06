@@ -33,9 +33,13 @@ import { situationFor } from "../core/decide";
 import { verifyIntent, type RegistryOperator, type SignedIntent } from "../core/identity";
 import { toView, type ConsoleView, type DraftStatus } from "../core/view";
 import type { ReplicationStatus } from "../core/checkpoint";
+import { openJson, sealJson } from "./atRest";
 import type { CoaProposal, LedgerEntry, Operator, State } from "../core/types";
 
 export const DEFAULT_STATE_DIR = ".odin/state";
+
+/** Fixed info id for snapshot envelopes: the file is one store, not a swappable record. */
+const SNAPSHOT_ID = "snapshot";
 
 /** Commands a console may send. Ticks, ingest and drafts come only from the server itself. */
 const HUMAN_COMMANDS = new Set(["approve", "reject", "redraft", "set-simulation", "set-clock", "close-scenario", "set-operator"]);
@@ -179,7 +183,7 @@ export class CommandServer {
     this.lock();
     const snapPath = this.path("snapshot.json");
     if (existsSync(snapPath)) {
-      const snap = JSON.parse(readFileSync(snapPath, "utf8")) as Snapshot;
+      const snap = openJson<Snapshot>(readFileSync(snapPath, "utf8").replace(/\r?\n$/, ""), "snapshot", SNAPSHOT_ID);
       if (snap.version !== 1) throw new Error(`unrecognised snapshot in ${this.dir}`);
       this.state = snap.state;
       this.n = snap.n;
@@ -221,11 +225,13 @@ export class CommandServer {
     const lines = readFileSync(p, "utf8").split("\n").filter((l) => l.trim());
     for (let i = 0; i < lines.length; i++) {
       try {
-        out.push(JSON.parse(lines[i]));
+        // The info id must match the writer's `record-<n>` binding, so first open with the
+        // record number the envelope's own position implies — journals are strictly 1..k.
+        out.push(openJson<JournalRecord>(lines[i], "journal", `record-${i + 1}`));
       } catch {
         if (i !== lines.length - 1) throw new Error(`journal ${p} is corrupt at line ${i + 1}`);
         this.log("dropping a torn final journal line (crash during write)");
-        writeFileSync(p, out.map((r) => JSON.stringify(r) + "\n").join(""), { mode: 0o600 });
+        writeFileSync(p, out.map((r) => sealJson(r, "journal", `record-${r.n}`) + "\n").join(""), { mode: 0o600 });
       }
     }
     return out;
@@ -288,7 +294,7 @@ export class CommandServer {
   private record(cmd: Recorded, operator?: Operator): string | undefined {
     const rec: JournalRecord = { n: this.n + 1, at: new Date().toISOString(), operator, cmd };
     if (this.term) rec.term = this.term;
-    appendFileSync(this.path("journal.jsonl"), JSON.stringify(rec) + "\n");
+    appendFileSync(this.path("journal.jsonl"), sealJson(rec, "journal", `record-${rec.n}`) + "\n");
     const error = this.applyRecord(rec);
     this.log_.push(rec);
     if (++this.sinceSnapshot >= (this.opts.snapshotEvery ?? 300)) this.snapshot();
@@ -300,7 +306,7 @@ export class CommandServer {
     if (!this.state) return;
     const snap: Snapshot = { version: 1, n: this.n, scenario: this.scenario, start: this.scenarioStart, state: this.state };
     const tmp = this.path(`snapshot.${process.pid}.tmp`);
-    writeFileSync(tmp, JSON.stringify(snap), { mode: 0o600 });
+    writeFileSync(tmp, sealJson(snap, "snapshot", SNAPSHOT_ID), { mode: 0o600 });
     renameSync(tmp, this.path("snapshot.json"));
     this.sinceSnapshot = 0;
   }
@@ -376,6 +382,16 @@ export class CommandServer {
     this.emit();
   }
 
+  /**
+   * Journal a machine tick directly (tests and tools; the live loop goes through step()).
+   * Deliberately tiny and public so callers never reach into the private record path.
+   */
+  submitlessTick(minutes: number) {
+    if (this.role !== "leader") throw new Error("only a leader records ticks");
+    this.record({ type: "tick", minutes });
+    this.emit();
+  }
+
   /** Ask SCALVS for options on each new rule-drafted decision; results go through the core's validation. */
   private pump() {
     const drafter = this.opts.drafter;
@@ -431,7 +447,7 @@ export class CommandServer {
         const recs = readFileSync(this.path(join("archive", f)), "utf8")
           .split("\n")
           .filter((l) => l.trim())
-          .map((l) => JSON.parse(l) as JournalRecord);
+          .map((l, i) => openJson<JournalRecord>(l, "journal-archive", `${f}#${i}`));
         this.archiveCache = { file: f, records: recs };
       }
       return this.archiveCache.records;
@@ -456,7 +472,7 @@ export class CommandServer {
     } else if (rec.n !== this.n + 1) throw new ReplicaGap(`expected record ${this.n + 1}, leader sent ${rec.n}`);
     if (this.state && recordTerm(rec) < this.lastTerm) throw new ReplicaGap(`record ${rec.n} is from term ${recordTerm(rec)}, before term ${this.lastTerm}`);
     if (opening && this.state) this.archiveScenario();
-    appendFileSync(this.path("journal.jsonl"), JSON.stringify(rec) + "\n");
+    appendFileSync(this.path("journal.jsonl"), sealJson(rec, "journal", `record-${rec.n}`) + "\n");
     this.applyRecord(rec);
     this.log_.push(rec);
     if (opening || ++this.sinceSnapshot >= (this.opts.snapshotEvery ?? 300)) this.snapshot();
@@ -505,7 +521,7 @@ export class CommandServer {
       this.log_.push(rec);
     }
     const tmp = this.path(`journal.${process.pid}.tmp`);
-    writeFileSync(tmp, keep.map((r) => JSON.stringify(r) + "\n").join(""), { mode: 0o600 });
+    writeFileSync(tmp, keep.map((r) => sealJson(r, "journal", `record-${r.n}`) + "\n").join(""), { mode: 0o600 });
     renameSync(tmp, this.path("journal.jsonl"));
     this.snapshot();
     this.emit();

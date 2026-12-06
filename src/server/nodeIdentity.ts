@@ -13,6 +13,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { openFile, sealFile } from "./atRest";
 import { canonical } from "../core/ledger";
 import { b64url, isPublicP256Jwk, keyIdFor, SIGN_ALG, SIGN_PARAMS, verifyBytes } from "../core/identity";
 import { signCheckpoint, type Checkpoint, type SignedCheckpoint } from "../core/checkpoint";
@@ -45,10 +46,10 @@ interface NodeFile {
   publicJwk: JsonWebKey;
 }
 
-function writePrivate(path: string, data: unknown) {
+function writePrivate(path: string, data: unknown, purpose: string) {
   mkdirSync(dirname(path), { recursive: true });
   const tmp = `${path}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", { mode: 0o600 });
+  writeFileSync(tmp, sealFile(data, purpose) + "\n", { mode: 0o600 });
   renameSync(tmp, path);
 }
 
@@ -65,12 +66,12 @@ export async function initNode(path = process.env.ODIN_NODE_KEY ?? DEFAULT_NODE_
   const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
   const pub = await crypto.subtle.exportKey("jwk", pair.publicKey);
   const publicJwk = { kty: pub.kty, crv: pub.crv, x: pub.x, y: pub.y };
-  writePrivate(path, { version: 1, nodeId: id, privateJwk, publicJwk } satisfies NodeFile);
+  writePrivate(path, { version: 1, nodeId: id, privateJwk, publicJwk } satisfies NodeFile, "node-key");
   return loadNode(path);
 }
 
 export async function loadNode(path = process.env.ODIN_NODE_KEY ?? DEFAULT_NODE_KEY): Promise<NodeIdentity> {
-  const f = JSON.parse(readFileSync(path, "utf8")) as NodeFile;
+  const f = openFile<NodeFile>(readFileSync(path, "utf8"), "node-key");
   if (f.version !== 1 || !validNodeId(f.nodeId) || !isPublicP256Jwk(f.publicJwk)) throw new Error(`unrecognised node key file ${path}`);
   const privateKey = await crypto.subtle.importKey("jwk", f.privateJwk, SIGN_ALG, false, ["sign"]);
   return { nodeId: f.nodeId, keyId: await keyIdFor(f.publicJwk), publicKeyJwk: f.publicJwk, privateKey };
@@ -78,6 +79,8 @@ export async function loadNode(path = process.env.ODIN_NODE_KEY ?? DEFAULT_NODE_
 
 export function loadPeers(path = process.env.ODIN_PEERS ?? DEFAULT_PEERS): Peer[] {
   if (!existsSync(path)) return [];
+  // Deliberately plaintext: the peers file holds public keys and URLs only, and README's
+  // replication instructions copy it between nodes by hand.
   const f = JSON.parse(readFileSync(path, "utf8")) as { version: 1; peers: Peer[] };
   if (f.version !== 1 || !Array.isArray(f.peers)) throw new Error(`unrecognised peers file ${path}`);
   for (const p of f.peers) if (!validNodeId(p.nodeId) || !isPublicP256Jwk(p.publicKeyJwk)) throw new Error(`bad peer entry in ${path}`);
@@ -85,7 +88,7 @@ export function loadPeers(path = process.env.ODIN_PEERS ?? DEFAULT_PEERS): Peer[
 }
 
 export function savePeers(peers: Peer[], path = process.env.ODIN_PEERS ?? DEFAULT_PEERS) {
-  writePrivate(path, { version: 1, peers });
+  writePrivate(path, { version: 1, peers }, "peers");
 }
 
 export function nodeCheckpoint(node: NodeIdentity, fields: Pick<Checkpoint, "scenario" | "record" | "length" | "head"> & Partial<Pick<Checkpoint, "term" | "recordTerm">>): Promise<SignedCheckpoint> {
