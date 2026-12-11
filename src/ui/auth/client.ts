@@ -158,6 +158,32 @@ export const signOut = () => call("POST", "logout", {}).catch(() => undefined);
 export const fetchRegistry = () => call<RegistryOperator[]>("GET", "registry");
 export const fetchPolicy = () => call<{ requireHardware: "off" | "commander" | "all" }>("GET", "policy");
 
+/** The inserted-LLM status the console may see (never the API key). */
+export interface LlmStatus {
+  configured: boolean;
+  provider?: "anthropic" | "openai";
+  model?: string;
+  baseUrl?: string;
+  lastTest?: { ok: boolean; detail: string; checkedAt: string };
+}
+
+async function odinCall<T>(method: "GET" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`/api/odin/${path}`, {
+    method,
+    credentials: "same-origin",
+    headers: body === undefined ? undefined : { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((json as { error?: string }).error ?? `HTTP ${res.status}`);
+  return json as T;
+}
+
+export const fetchLlmStatus = () => odinCall<LlmStatus>("GET", "llm");
+export const saveLlmConfig = (input: { provider: "anthropic" | "openai"; model: string; baseUrl?: string; apiKey?: string }) =>
+  odinCall<LlmStatus>("PUT", "llm", input);
+export const clearLlmConfig = () => odinCall<LlmStatus>("DELETE", "llm");
+
 /** Sign an action against the ledger head the operator is looking at. */
 export async function signAction(me: Me, signer: Signer, state: State, action: SignedAction, subject: Record<string, string | number | boolean>): Promise<SignedIntent> {
   const intent: Intent = { v: 1, operatorId: me.id, keyId: me.keyId, action, subject, head: state.ledger.at(-1)?.hash ?? GENESIS, signedAt: new Date().toISOString() };

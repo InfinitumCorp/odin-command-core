@@ -1,4 +1,4 @@
-﻿// Isolated check: does a freshly-minted code validate against the same store?
+// Isolated check: does a freshly-minted code validate against the same store?
 import { OperatorStore } from "../src/server/operatorStore.ts";
 const store = new OperatorStore(process.env.ODIN_OPERATOR_STORE);
 const code = store.reset("CDR-1");

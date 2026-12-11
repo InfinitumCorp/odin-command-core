@@ -6,7 +6,7 @@ import type { DecisionPoint, LedgerEntry, State } from "../core/types";
 import type { DraftStatus } from "../core/view";
 import { fmtPos, fmtTime } from "../core/util";
 import { OperatingPicture } from "./Map";
-import { fetchRegistry, signAction } from "./auth/client";
+import { clearLlmConfig, fetchLlmStatus, fetchRegistry, saveLlmConfig, signAction, type LlmStatus } from "./auth/client";
 import type { Session } from "./auth/Login";
 import { useOdin } from "./useOdin";
 
@@ -72,6 +72,13 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
   const problemAt = useMemo(() => new Map(audit?.problems.map((p) => [p.seq, p.reason])), [audit]);
   const humanActions = useMemo(() => new Set(HUMAN_ACTIONS), []);
 
+  // The inserted LLM (Insert LLM feature): status load, then the Decide panel owns edits.
+  const [llm, setLlm] = useState<LlmStatus>();
+  const [llmOpen, setLlmOpen] = useState(false);
+  useEffect(() => {
+    void fetchLlmStatus().then(setLlm, () => undefined);
+  }, []);
+
   if (!state || !odin.view) {
     return (
       <div className="login-shell">
@@ -127,34 +134,16 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
 
   return (
     <div className="shell">
-      <div className="classification">UNCLASSIFIED // EXERCISE // SIMULATED DATA ONLY</div>
-      <header className="topbar">
+      <aside className="rail">
         <div className="brand">
           ODIN<span className="deg">°</span>
+          <sup className="tm">™</sup>
           <small>Command Core · Phase 8 · scenario {view.scenario}</small>
         </div>
-        <div className="ooda" aria-label="Decision cycle">
+        <nav className="ooda" aria-label="Decision cycle">
           <span>Observe</span><span>Orient</span><span>Decide</span><span>Act</span>
-        </div>
-        <div className="controls">
-          <span className={`dot ${odin.link.kind === "live" ? "ok" : "bad"}`} title={odin.link.kind === "lost" ? odin.link.reason : "Live from the ODIN° server"} />
-          <span className="clock">{fmtTime(state.t)}</span>
-          <button disabled={!isCommander} title="Exercise clock (commander, signed; applies to every console)" onClick={() => setClock(!state.clock.running, state.clock.speed)}>
-            {state.clock.running ? "Pause" : "Run"}
-          </button>
-          <div className="seg" role="group" aria-label="Simulation speed">
-            {CLOCK_SPEEDS.map((v) => (
-              <button key={v} disabled={!isCommander} className={v === state.clock.speed ? "on" : ""} onClick={() => setClock(state.clock.running, v)}>{v}×</button>
-            ))}
-          </div>
-          <span className="operator" title={`Signing key ${me.keyId} (${me.keyKind === "webauthn" ? "FIDO2 security key" : "browser key"})`}>
-            <b>{me.id}</b> {me.name !== me.id && <span className="dim">{me.name}</span>} <span className={`tag role-${me.role}`}>{me.role}</span>{" "}
-            <span className={`tag key-${me.keyKind}`}>{me.keyKind === "webauthn" ? "🔑 security key" : "browser key"}</span>
-          </span>
-          <button onClick={onSignOut}>Sign out</button>
-          <label className="toggle" title="Built-in simulated sensors. Live feeds keep flowing when this is off. Commander only, signed.">
-            <input type="checkbox" checked={state.simulate} disabled={!isCommander} onChange={(e) => { const enabled = e.target.checked; void signed("simulation.toggled", { enabled }, (auth) => ({ type: "set-simulation", enabled, auth })); }} /> Simulator
-          </label>
+        </nav>
+        <div className="rail-status" aria-label="Verification status">
           <span className={`pill ${ledgerCheck.ok ? "ok" : "bad"}`} title="Hash chain verified in this browser">
             {ledgerCheck.ok ? `Ledger verified · ${ledgerCheck.length}` : `Ledger BROKEN at #${ledgerCheck.brokenAt}`}
           </span>
@@ -189,7 +178,31 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
             {!audit ? "Signatures: checking…" : audit.problems.length ? `Signature audit FAILED · #${audit.problems[0].seq} ${audit.problems[0].reason}` : `Signatures valid · ${audit.signed}${audit.hardware ? ` (${audit.hardware} hardware)` : ""}`}
           </span>
         </div>
-      </header>
+        <div className="rail-foot">
+          <span className="operator" title={`Signing key ${me.keyId} (${me.keyKind === "webauthn" ? "FIDO2 security key" : "browser key"})`}>
+            <b>{me.id}</b> {me.name !== me.id && <span className="dim">{me.name}</span>} <span className={`tag role-${me.role}`}>{me.role}</span>{" "}
+            <span className={`tag key-${me.keyKind}`}>{me.keyKind === "webauthn" ? "🔑 security key" : "browser key"}</span>
+          </span>
+          <button onClick={onSignOut}>Sign out</button>
+        </div>
+      </aside>
+      <div className="deck">
+        <div className="classification">UNCLASSIFIED // EXERCISE // SIMULATED DATA ONLY</div>
+        <div className="commandbar">
+          <span className={`dot ${odin.link.kind === "live" ? "ok" : "bad"}`} title={odin.link.kind === "lost" ? odin.link.reason : "Live from the ODIN° server"} />
+          <span className="clock">{fmtTime(state.t)}</span>
+          <button disabled={!isCommander} title="Exercise clock (commander, signed; applies to every console)" onClick={() => setClock(!state.clock.running, state.clock.speed)}>
+            {state.clock.running ? "Pause" : "Run"}
+          </button>
+          <div className="seg" role="group" aria-label="Simulation speed">
+            {CLOCK_SPEEDS.map((v) => (
+              <button key={v} disabled={!isCommander} className={v === state.clock.speed ? "on" : ""} onClick={() => setClock(state.clock.running, v)}>{v}×</button>
+            ))}
+          </div>
+          <label className="toggle" title="Built-in simulated sensors. Live feeds keep flowing when this is off. Commander only, signed.">
+            <input type="checkbox" checked={state.simulate} disabled={!isCommander} onChange={(e) => { const enabled = e.target.checked; void signed("simulation.toggled", { enabled }, (auth) => ({ type: "set-simulation", enabled, auth })); }} /> Simulator
+          </label>
+        </div>
 
       {repl?.alarms[0] && (
         <div className="notice error" role="alert">
@@ -225,7 +238,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
       <main className="grid">
         <section className="panel map-panel">
           <h2>
-            <span className="layer">METATRON¹⁰⁰</span> Common operating picture
+            <span className="layer">METATRON¹⁰⁰™</span> Common operating picture
             <span className="legend">
               <i className="lg aff-unknown" /> unknown <i className="lg aff-neutral" /> neutral <i className="lg aff-friendly" /> friendly <i className="lg own" /> own asset
             </span>
@@ -234,7 +247,23 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
         </section>
 
         <section className="panel decide-panel">
-          <h2><span className="layer">03 / DECIDE</span> SCALVS.ai · {open.length} awaiting command {!view.llm && <span className="dim">· LLM drafting off</span>}</h2>
+          <h2>
+            <span className="layer">03 / DECIDE</span> SCALVS.ai™ · {open.length} awaiting command{" "}
+            {!view.llm && <span className="dim">· LLM drafting off</span>}
+            {llm?.configured ? (
+              <span className="llm-inline" title={llm.lastTest ? `${llm.lastTest.ok ? "Tested OK" : "Last test failed"}: ${llm.lastTest.detail}` : "Inserted model"}>
+                <span className={`dot ${llm.lastTest && !llm.lastTest.ok ? "bad" : "ok"}`} /> {llm.model}
+              </span>
+            ) : null}
+            <button
+              className="small llm-open"
+              disabled={!isCommander}
+              title={isCommander ? "Insert an LLM of your own for SCALVS.ai™ drafting" : "Only the commander inserts an LLM"}
+              onClick={() => setLlmOpen(true)}
+            >
+              Insert LLM
+            </button>
+          </h2>
           {open.length > 1 && (
             <div className="dp-tabs">
               {open.map((d) => (
@@ -318,7 +347,7 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
         </section>
 
         <section className="panel">
-          <h2><span className="layer">04 / ACT</span> /CNDCTR/ tasks & assets</h2>
+          <h2><span className="layer">04 / ACT</span> /CNDCTR/™ tasks &amp; assets</h2>
           <table className="tbl">
             <thead><tr><th>Asset</th><th>Status</th><th>Battery</th><th>Task</th></tr></thead>
             <tbody>
@@ -369,6 +398,8 @@ export function App({ session, onSignOut }: { session: Session; onSignOut: () =>
           </ol>
         </section>
       </main>
+      </div>
+      {llmOpen && <InsertLlmModal status={llm} onClose={() => setLlmOpen(false)} onSaved={setLlm} />}
     </div>
   );
 }
@@ -381,6 +412,105 @@ const PEER_LABEL: Record<string, string> = {
   silent: "silent",
   alarm: "HALTED",
 };
+
+/** Insert LLM: commander plugs their own model into SCALVS.ai™ drafting. The key stays server-side. */
+function InsertLlmModal({ status, onClose, onSaved }: {
+  status?: LlmStatus;
+  onClose: () => void;
+  onSaved: (s: LlmStatus) => void;
+}) {
+  const [provider, setProvider] = useState<"anthropic" | "openai">(status?.provider ?? "anthropic");
+  const [model, setModel] = useState(status?.model ?? "");
+  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? "");
+  const [apiKey, setApiKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [test] = useState(status?.lastTest); // verdict recorded by the last Save & test
+
+  const save = async () => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const payload: Parameters<typeof saveLlmConfig>[0] = {
+        provider,
+        model: model.trim(),
+        ...(baseUrl.trim() ? { baseUrl: baseUrl.trim() } : {}),
+        ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}),
+      };
+      const next = await saveLlmConfig(payload);
+      onSaved(next);
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setBusy(true);
+    try {
+      onSaved(await clearLlmConfig());
+      onClose();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="veil" role="dialog" aria-modal="true" aria-label="Insert LLM" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <form
+        className="modal"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!model.trim()) return;
+          if (!status?.configured && !apiKey.trim()) return;
+          void save();
+        }}
+      >
+        <div className="brand">Insert LLM<small>SCALVS.ai™ drafts through this model</small></div>
+        <label>
+          Provider
+          <select value={provider} onChange={(e) => setProvider(e.target.value as "anthropic" | "openai")}>
+            <option value="anthropic">Anthropic (messages API)</option>
+            <option value="openai">OpenAI-compatible (chat completions)</option>
+          </select>
+        </label>
+        <label>
+          Model
+          <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={provider === "anthropic" ? "claude-opus-5-5" : "gpt-4o"} required spellCheck={false} />
+        </label>
+        {provider === "openai" && (
+          <label>
+            Base URL <span className="dim">(optional — for local or private endpoints)</span>
+            <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://api.openai.com" spellCheck={false} />
+          </label>
+        )}
+        <label>
+          API key {status?.configured && <span className="dim">(send a new key to replace the stored one)</span>}
+          <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={status?.configured ? "•••• stored ••••" : "sk-…"} autoComplete="off" required={!status?.configured} spellCheck={false} />
+        </label>
+        {test ? (
+          <p className={`llm-test ${test.ok ? "" : "bad-text"}`}>
+            {test.ok ? "✓" : "✗"} last test: {test.detail}
+          </p>
+        ) : null}
+        {error ? <p className="login-error" role="alert">{error}</p> : null}
+        <div className="modal-foot">
+          {status?.configured ? (
+            <button type="button" onClick={() => void remove()} disabled={busy}>Remove</button>
+          ) : (
+            <button type="button" onClick={onClose} disabled={busy}>Cancel</button>
+          )}
+          <button type="submit" className="approve" disabled={busy || !model.trim() || (!status?.configured && !apiKey.trim())}>
+            {busy ? "Testing…" : "Save & test"}
+          </button>
+        </div>
+        <p className="small-print">The key is sealed at rest on this node and never shown in any console. Draft failures fall back to the rule-based drafter.</p>
+      </form>
+    </div>
+  );
+}
 
 function DrafterBadge({ dp, draft }: { dp: DecisionPoint; draft?: DraftStatus }) {
   if (draft?.kind === "pending") return <span className="drafter pending">Claude drafting… showing rule-based options</span>;

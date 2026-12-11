@@ -21,6 +21,7 @@ import { OperatorStore } from "./operatorStore";
 import { Replica, REPLICA_PREFIX } from "./replica";
 import { leaderReplicaRoutes, replicaNodeRoutes } from "./replicaRoutes";
 import { draftWithClaude, describeFailure } from "./scalvs";
+import { LlmStore, draftWithLlm } from "./llmConfig";
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => Promise<void> | void;
 
@@ -30,13 +31,23 @@ export interface Odin {
   close: () => void;
 }
 
-const claudeDrafter: Drafter = async (situation) => {
+/**
+ * The drafter the console sees. Insert-LLM first (the commander's own model, from
+ * /api/odin/llm), then the environment SDK path; both degrade to the rule-based
+ * drafter on any failure.
+ */
+const dynamicDrafter = (llm: LlmStore): Drafter => async (situation) => {
+  const inserted = llm.current();
   try {
+    if (inserted) return await draftWithLlm(situation, inserted);
     return await draftWithClaude(situation);
   } catch (e) {
     throw new Error(describeFailure(e));
   }
 };
+
+const makeDrafter = (llm: LlmStore): Drafter | undefined =>
+  process.env.ODIN_SCALVS === "off" ? undefined : dynamicDrafter(llm);
 
 const nodeKeyPath = () => process.env.ODIN_NODE_KEY ?? DEFAULT_NODE_KEY;
 
@@ -56,10 +67,11 @@ export async function createOdin(): Promise<Odin> {
   const peers = peersNow();
   const node = peers.length ? await loadNode() : undefined;
   let firmament: FirmamentLeader | undefined;
+  const llm = new LlmStore();
   const odin = new CommandServer({
     registry: () => auth.registry(),
     drainFeeds: () => hub.drain(),
-    drafter: process.env.ODIN_SCALVS === "off" ? undefined : claudeDrafter,
+    drafter: makeDrafter(llm),
     replication: () => firmament?.status(),
     onSignCount: (id, keyId, n) => auth.advanceSignCount(id, keyId, n),
   }).open();
@@ -73,7 +85,7 @@ export async function createOdin(): Promise<Odin> {
   const routes: Odin["routes"] = [
     ["/api/auth", authRoutes(auth)],
     ["/api/feeds", feedRoutes(hub)],
-    ["/api/odin", odinRoutes(odin, auth)],
+    ["/api/odin", odinRoutes(odin, auth, llm)],
   ];
   if (firmament) routes.push([REPLICA_PREFIX, leaderReplicaRoutes(odin, firmament, peersNow, () => auth.registry())]);
   return {
@@ -98,6 +110,7 @@ async function createFailoverNode(peersNow: typeof loadPeers): Promise<Odin> {
   const hub = new FeedHub();
   const node = await loadNode();
   const syncMs = Number(process.env.ODIN_SYNC_MS ?? 1000);
+  const llm = new LlmStore();
   const n = new FirmamentNode({
     node,
     peers: peersNow,
@@ -107,7 +120,7 @@ async function createFailoverNode(peersNow: typeof loadPeers): Promise<Odin> {
     electionMs: Number(process.env.ODIN_ELECTION_MS ?? 5 * syncMs),
     server: {
       drainFeeds: () => hub.drain(),
-      drafter: process.env.ODIN_SCALVS === "off" ? undefined : claudeDrafter,
+      drafter: makeDrafter(llm),
       onSignCount: (id, keyId, k) => auth.advanceSignCount(id, keyId, k),
     },
     // The registry the cluster agreed on becomes this node's operator store.
@@ -125,7 +138,7 @@ async function createFailoverNode(peersNow: typeof loadPeers): Promise<Odin> {
     routes: [
       ["/api/auth", authRoutes(auth)],
       ["/api/feeds", feedRoutes(hub)],
-      ["/api/odin", odinRoutes(n.server, auth)],
+      ["/api/odin", odinRoutes(n.server, auth, llm)],
       [REPLICA_PREFIX, n.routes()],
     ],
     close: () => {

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120">
+  <g id="Frame / ODIN°™ Command Core — Infinitum brand v2">
+    <rect id="Canvas / Paper" x="0" y="0" width="1600" height="1120" fill="#ffffff"/>
+    <text id="Spec / Title" x="32" y="44" font-family="Helvetica Neue, Helvetica, Arial" font-size="28" font-weight="500" fill="#111820">ODIN°™ Command Core — command rail layout</text>
+    <text id="Spec / Note" x="32" y="70" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#52606b">Infinitum Corporation® · paper #ffffff · ink #111820 · accent #2454dd · line #d6dce1 · Helvetica Neue · radius 10–12px</text>
+
+    <!-- Command rail -->
+    <g id="Rail / Container">
+      <rect id="Rail / Background" x="32" y="96" width="264" height="980" rx="12" fill="#fbfcfd" stroke="#d6dce1"/>
+      <text id="Rail / Wordmark" x="52" y="140" font-family="Helvetica Neue, Helvetica, Arial" font-size="24" font-weight="500" fill="#111820">ODIN°™</text>
+      <text id="Rail / Subtitle" x="52" y="162" font-family="Helvetica Neue, Helvetica, Arial" font-size="11.5" fill="#52606b">Command Core · Phase 8 · scenario 1</text>
+
+      <g id="Rail / OODA stack">
+        <rect x="52" y="188" width="224" height="160" rx="10" fill="#ffffff" stroke="#d6dce1"/>
+        <circle cx="66" cy="212" r="3" fill="#2454dd"/><text x="78" y="216" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1" fill="#52606b">OBSERVE</text>
+        <circle cx="66" cy="252" r="3" fill="#d6dce1"/><text x="78" y="256" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1" fill="#52606b">ORIENT</text>
+        <line x1="52" y1="232" x2="276" y2="232" stroke="#ebeff2"/>
+        <line x1="52" y1="272" x2="276" y2="272" stroke="#ebeff2"/>
+        <circle cx="66" cy="292" r="3" fill="#d6dce1"/><text x="78" y="296" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1" fill="#52606b">DECIDE</text>
+        <line x1="52" y1="312" x2="276" y2="312" stroke="#ebeff2"/>
+        <circle cx="66" cy="332" r="3" fill="#d6dce1"/><text x="78" y="336" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1" fill="#52606b">ACT</text>
+      </g>
+
+      <g id="Rail / Status pills">
+        <rect x="52" y="372" width="200" height="30" rx="15" fill="#f2faf6" stroke="#cbe7d8"/>
+        <text x="68" y="391" font-family="Helvetica Neue, Helvetica, Arial" font-size="11.5" fill="#1e8a5a">Ledger verified · 128</text>
+        <rect x="52" y="412" width="200" height="30" rx="15" fill="#f7f9fe" stroke="#d8e2fa"/>
+        <text x="68" y="431" font-family="Helvetica Neue, Helvetica, Arial" font-size="11.5" fill="#2454dd">Signatures valid · 42</text>
+        <rect x="52" y="452" width="200" height="30" rx="15" fill="#ffffff" stroke="#ebeff2"/>
+        <text x="68" y="471" font-family="Helvetica Neue, Helvetica, Arial" font-size="11.5" fill="#52606b">Sealed #126 · 3/3 nodes</text>
+      </g>
+
+      <g id="Rail / Operator">
+        <line x1="52" y1="986" x2="276" y2="986" stroke="#ebeff2"/>
+        <text x="52" y="1014" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" font-weight="500" fill="#111820">CDR-1</text>
+        <rect x="104" y="1000" width="76" height="18" rx="9" fill="#eef3fe" stroke="#2454dd"/>
+        <text x="114" y="1013" font-family="Helvetica Neue, Helvetica, Arial" font-size="10" letter-spacing="0.5" fill="#2454dd">COMMANDER</text>
+        <text x="52" y="1036" font-family="Helvetica Neue, Helvetica, Arial" font-size="11.5" fill="#52606b">browser key · sign out</text>
+      </g>
+    </g>
+
+    <!-- Main deck -->
+    <g id="Deck / Container">
+      <rect id="Deck / Classification" x="312" y="96" width="1256" height="26" rx="0" fill="#111820"/>
+      <text x="800" y="113" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="2" fill="#ffffff">UNCLASSIFIED // EXERCISE // SIMULATED DATA ONLY</text>
+
+      <g id="Deck / Command bar">
+        <rect x="312" y="122" width="1256" height="56" fill="#ffffff" stroke="#d6dce1"/>
+        <circle cx="340" cy="150" r="4" fill="#1e8a5a"/>
+        <text x="356" y="156" font-family="Helvetica Neue, Helvetica, Arial" font-size="18" font-weight="500" fill="#111820">09:41</text>
+        <rect x="420" y="136" width="72" height="30" rx="8" fill="#111820"/>
+        <text x="440" y="155" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#ffffff">Pause</text>
+        <rect x="500" y="136" width="48" height="30" rx="0" fill="#eef3fe" stroke="#2454dd"/>
+        <text x="512" y="155" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#2454dd">30×</text>
+        <rect x="547" y="136" width="48" height="30" rx="0" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="559" y="155" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#52606b">10×</text>
+        <rect x="594" y="136" width="48" height="30" rx="8" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="606" y="155" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#52606b">1×</text>
+        <rect x="1180" y="140" width="14" height="14" rx="3" fill="#ffffff" stroke="#2454dd"/>
+        <text x="1202" y="152" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#52606b">Simulator</text>
+      </g>
+
+      <!-- Panel grid -->
+      <g id="Grid / Map — METATRON¹⁰⁰™">
+        <rect x="312" y="194" width="816" height="540" rx="12" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="332" y="222" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1.2" fill="#52606b">METATRON¹⁰⁰™</text>
+        <text x="332" y="244" font-family="Helvetica Neue, Helvetica, Arial" font-size="16" font-weight="500" fill="#111820">Common operating picture</text>
+        <rect x="332" y="260" width="776" height="452" rx="8" fill="#fbfcfd" stroke="#ebeff2"/>
+        <line x1="426" y1="260" x2="426" y2="712" stroke="#eef1f4"/><line x1="520" y1="260" x2="520" y2="712" stroke="#eef1f4"/>
+        <line x1="614" y1="260" x2="614" y2="712" stroke="#eef1f4"/><line x1="708" y1="260" x2="708" y2="712" stroke="#eef1f4"/>
+        <line x1="332" y1="373" x2="1108" y2="373" stroke="#eef1f4"/><line x1="332" y1="486" x2="1108" y2="486" stroke="#eef1f4"/>
+        <line x1="332" y1="599" x2="1108" y2="599" stroke="#eef1f4"/>
+        <path d="M475 420 L480 430 L470 430 Z" fill="#a16207"/>
+        <rect x="700" y="500" width="14" height="14" fill="#1e8a5a"/>
+        <circle cx="600" cy="330" r="9" fill="#2454dd"/>
+        <circle cx="880" cy="560" r="16" fill="none" stroke="#b3342a" stroke-width="1.5"/>
+        <text x="880" y="538" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="11" fill="#b3342a">DP-3</text>
+        <path d="M609 333 L872 552" stroke="#2454dd" stroke-width="1.5" stroke-dasharray="5 4"/>
+      </g>
+
+      <g id="Grid / Decide — SCALVS.ai™">
+        <rect x="1144" y="194" width="424" height="540" rx="12" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="1164" y="222" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1.2" fill="#52606b">03 / DECIDE</text>
+        <text x="1164" y="244" font-family="Helvetica Neue, Helvetica, Arial" font-size="16" font-weight="500" fill="#111820">SCALVS.ai™ · 1 awaiting command</text>
+        <rect x="1164" y="264" width="384" height="120" rx="10" fill="#ffffff" stroke="#ebeff2"/>
+        <text x="1180" y="290" font-family="Helvetica Neue, Helvetica, Arial" font-size="12" fill="#a16207">UNKNOWN CONTACT</text>
+        <text x="1180" y="312" font-family="Helvetica Neue, Helvetica, Arial" font-size="14" font-weight="500" fill="#111820">A — Shadow and identify at standoff</text>
+        <rect x="1180" y="342" width="90" height="28" rx="8" fill="#111820"/>
+        <text x="1196" y="360" font-family="Helvetica Neue, Helvetica, Arial" font-size="12.5" fill="#ffffff">Approve A</text>
+        <rect x="1164" y="400" width="384" height="96" rx="10" fill="#ffffff" stroke="#ebeff2"/>
+        <text x="1180" y="426" font-family="Helvetica Neue, Helvetica, Arial" font-size="14" font-weight="500" fill="#111820">B — Hold and keep observing</text>
+        <text x="1180" y="448" font-family="Helvetica Neue, Helvetica, Arial" font-size="12.5" fill="#52606b">Lower tempo; sensor crew stays quiet.</text>
+        <text x="1164" y="530" font-family="Helvetica Neue, Helvetica, Arial" font-size="11" letter-spacing="0.8" fill="#52606b">RECENT DECISIONS</text>
+        <text x="1164" y="556" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#52606b"><tspan font-weight="500" fill="#111820">DP-1</tspan> approved by CDR-1: escort the casevac</text>
+        <text x="1164" y="580" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#52606b"><tspan font-weight="500" fill="#111820">DP-2</tspan> rejected by CDR-1: unverified track</text>
+      </g>
+
+      <g id="Grid / Observe — Incoming reports">
+        <rect x="312" y="750" width="424" height="310" rx="12" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="332" y="778" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1.2" fill="#52606b">01 / OBSERVE</text>
+        <text x="332" y="800" font-family="Helvetica Neue, Helvetica, Arial" font-size="16" font-weight="500" fill="#111820">Incoming reports</text>
+        <line x1="332" y1="846" x2="716" y2="846" stroke="#ebeff2"/>
+        <text x="332" y="874" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820"><tspan fill="#52606b">09:38</tspan>  FLK-2  CASEVAC REQUEST grid 41·62</text>
+        <text x="332" y="900" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820"><tspan fill="#52606b">09:37</tspan>  ARGUS-1  two vehicles northbound, ridge road</text>
+        <text x="332" y="926" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#0f7285"><tspan fill="#52606b">09:36</tspan>  SLG-3  RESUPPLY delivered to patrol point 4</text>
+        <text x="332" y="952" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#7a4fd0"><tspan fill="#52606b">09:34</tspan>  EXT:CIVNET  COMMS DEGRADED east relay</text>
+      </g>
+
+      <g id="Grid / Orient — Tracks">
+        <rect x="752" y="750" width="376" height="310" rx="12" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="772" y="778" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1.2" fill="#52606b">02 / ORIENT</text>
+        <text x="772" y="800" font-family="Helvetica Neue, Helvetica, Arial" font-size="16" font-weight="500" fill="#111820">Tracks (7)</text>
+        <line x1="772" y1="822" x2="1108" y2="822" stroke="#d6dce1"/>
+        <text x="772" y="846" font-family="Helvetica Neue, Helvetica, Arial" font-size="11" letter-spacing="0.6" fill="#52606b">TRACK&#160;&#160;&#160;&#160;POS&#160;&#160;&#160;&#160;&#160;&#160;ASSESSMENT&#160;&#160;&#160;CONF</text>
+        <text x="772" y="872" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820">T-004&#160;&#160;&#160;41·62&#160;&#160;&#160;<tspan fill="#a16207">unknown</tspan>&#160;&#160;&#160;&#160;&#160;&#160;64%</text>
+        <text x="772" y="898" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820">T-002&#160;&#160;&#160;53·40&#160;&#160;&#160;<tspan fill="#1e8a5a">neutral</tspan>&#160;&#160;&#160;&#160;&#160;&#160;&#160;81%</text>
+        <text x="772" y="924" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820">T-001&#160;&#160;&#160;62·71&#160;&#160;&#160;<tspan fill="#2454dd">friendly</tspan>&#160;&#160;&#160;&#160;&#160;93%</text>
+      </g>
+
+      <g id="Grid / Act — Tasks">
+        <rect x="1144" y="750" width="424" height="310" rx="12" fill="#ffffff" stroke="#d6dce1"/>
+        <text x="1164" y="778" font-family="Helvetica Neue, Helvetica, Arial" font-size="10.5" letter-spacing="1.2" fill="#52606b">04 / ACT</text>
+        <text x="1164" y="800" font-family="Helvetica Neue, Helvetica, Arial" font-size="16" font-weight="500" fill="#111820">/CNDCTR/™ tasks &amp; assets</text>
+        <line x1="1164" y1="822" x2="1548" y2="822" stroke="#d6dce1"/>
+        <text x="1164" y="852" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820">ARGUS-1&#160;&#160;<tspan fill="#2454dd">TASKED</tspan>&#160;&#160;&#160;&#160;batt 82%&#160;&#160;shadow T-004</text>
+        <text x="1164" y="880" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820">SLG-3&#160;&#160;&#160;&#160;<tspan fill="#1e8a5a">READY</tspan>&#160;&#160;&#160;&#160;&#160;batt 91%&#160;&#160;—</text>
+        <text x="1164" y="908" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#111820">POL-A/B&#160;&#160;<tspan fill="#0f7285">RETURNING</tspan>&#160;batt 54%&#160;&#160;rtb Flower™ 2</text>
+        <text x="1164" y="936" font-family="Helvetica Neue, Helvetica, Arial" font-size="13" fill="#b3342a">CNV-2&#160;&#160;&#160;&#160;<tspan fill="#b3342a">DEGRADED</tspan>&#160;batt 12%&#160;&#160;charge at Flower™ 1</text>
+      </g>
+    </g>
+
+    <text id="Spec / Footer" x="32" y="1104" font-family="Helvetica Neue, Helvetica, Arial" font-size="12" fill="#52606b">Import into Figma desktop: drag this file onto the canvas or File → Place. Layers are named for direct conversion to components. Exercise NORTHLANTERN — simulation only.</text>
+  </g>
+</svg>

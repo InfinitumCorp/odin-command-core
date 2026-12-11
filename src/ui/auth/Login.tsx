@@ -74,15 +74,16 @@ function Login({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
     <div className="login-shell">
       <div className="classification">UNCLASSIFIED // EXERCISE // SIMULATED DATA ONLY</div>
       <form className="login" onSubmit={submit}>
-        <div className="brand">ODIN<span className="deg">°</span><small>Command Core</small></div>
+        <div className="brand">ODIN<span className="deg">°</span><sup className="tm">™</sup><small>Command Core</small></div>
         <div className="seg" role="tablist">
           <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "on" : ""} onClick={() => setMode("signin")}>Sign in</button>
           <button type="button" role="tab" aria-selected={mode === "enroll"} className={mode === "enroll" ? "on" : ""} onClick={() => setMode("enroll")}>Enroll</button>
         </div>
         <label>
           Operator ID
-          <input name="operatorId" autoComplete="username" value={operatorId} onChange={(e) => setOperatorId(e.target.value)} required list="known-ops" spellCheck={false} />
+          <input name="operatorId" autoComplete="username" value={operatorId} onChange={(e) => setOperatorId(e.target.value)} required list="known-ops" spellCheck={false} placeholder="CUMULUS://OPID" />
           <datalist id="known-ops">{known.map((k) => <option key={k} value={k} />)}</datalist>
+          <span className="small-print"><b>CUMULUS://OPID<sup className="tm">™</sup></b> — Infinitum operator identity for military products. The master sign-on email is accepted as-is.</span>
         </label>
         {mode === "enroll" && (
           <>

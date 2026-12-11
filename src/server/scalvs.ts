@@ -11,7 +11,7 @@ export const MODEL = "claude-opus-5-5";
 
 const VERBS = ["observe", "relay", "resupply", "evacuate"] as const;
 
-const ProposalSchema = z.object({
+export const ProposalSchema = z.object({
   coas: z.array(
     z.object({
       title: z.string().min(1),
