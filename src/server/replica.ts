@@ -32,6 +32,7 @@ import { auditSignatures, type RegistryOperator } from "../core/identity";
 import { canonical } from "../core/ledger";
 import { compare, findEquivocations, isSignedCheckpoint, verifyCheckpoint, type SignedCheckpoint } from "../core/checkpoint";
 import { CommandServer, recordTerm, type JournalRecord } from "./commandServer";
+import { openFile, sealFile } from "./atRest";
 import { loadSeal, raiseSeal, type SealRecord } from "./firmament";
 import { httpTransport, nodeCheckpoint, type NodeIdentity, type Peer, type Transport } from "./nodeIdentity";
 
@@ -104,7 +105,7 @@ export class Replica {
     this.t = opts.transport ?? httpTransport(opts.node);
     this.ownsServer = !opts.server;
     this.server = opts.server ?? new CommandServer({ dir: opts.dir, role: "replica", registry: () => this.registry, log: opts.log }).open();
-    if (existsSync(this.file("registry.json"))) this.registry = JSON.parse(readFileSync(this.file("registry.json"), "utf8")).operators;
+    if (existsSync(this.file("registry.json"))) this.registry = openFile<{ operators: RegistryOperator[] }>(readFileSync(this.file("registry.json"), "utf8"), "pinned-registry").operators;
     if (existsSync(this.file("ALARM.json"))) {
       this.halt = JSON.parse(readFileSync(this.file("ALARM.json"), "utf8"));
       this.state = "halted";
@@ -408,7 +409,7 @@ export class Replica {
     }
     if (changed) {
       this.registry = [...pinned.values()];
-      writeFileSync(this.file("registry.json"), JSON.stringify({ version: 1, operators: this.registry }, null, 2), { mode: 0o600 });
+      writeFileSync(this.file("registry.json"), sealFile({ version: 1, operators: this.registry }, "pinned-registry"), { mode: 0o600 });
     }
   }
 

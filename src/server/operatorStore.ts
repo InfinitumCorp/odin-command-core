@@ -7,6 +7,7 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { openFile, sealFile } from "./atRest";
 
 export type Role = "commander" | "analyst";
 export const ROLES: Role[] = ["commander", "analyst"];
@@ -89,16 +90,16 @@ export class OperatorStore {
 
   load(): StoreFile {
     if (!existsSync(this.path)) return { version: 1, operators: [] };
-    const f = JSON.parse(readFileSync(this.path, "utf8")) as StoreFile;
+    const f = openFile<StoreFile>(readFileSync(this.path, "utf8"), "operators");
     if (f.version !== 1 || !Array.isArray(f.operators)) throw new StoreError(`unrecognised operator store at ${this.path}`);
     return f;
   }
 
-  /** Atomic replace so a crash never leaves a half-written registry. */
+  /** Atomic replace so a crash never leaves a half-written registry. Encrypted at rest. */
   save(f: StoreFile) {
     mkdirSync(dirname(this.path), { recursive: true });
     const tmp = `${this.path}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(f, null, 2), { mode: 0o600 });
+    writeFileSync(tmp, sealFile(f, "operators"), { mode: 0o600 });
     renameSync(tmp, this.path);
   }
 
